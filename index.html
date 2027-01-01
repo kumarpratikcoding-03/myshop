@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Shop Velmo — Fashion & Lifestyle</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f8f9fa; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .product-card:hover .product-img { transform: scale(1.06); }
+    .line-clamp-1 { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+    .toast-enter { animation: slideIn 0.3s ease-out forwards; }
+    @keyframes slideIn {
+      from { transform: translateY(100%); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+  </style>
+</head>
+<body class="text-slate-800">
+
+  <!-- Top Promo Banner -->
+  <div class="bg-gradient-to-r from-pink-600 via-rose-500 to-orange-500 text-white text-xs sm:text-sm py-2 px-4 text-center font-semibold tracking-wide">
+    <span><i class="fa-solid fa-bolt mr-1"></i> MEGA FASHION FESTIVAL: Flat 40–80% OFF + Free Delivery on Orders Above ₹499!</span>
+    <span class="ml-3 bg-white/20 px-2 py-0.5 rounded font-mono" id="countdownTimer">05:42:19</span>
+  </div>
+
+  <!-- Sticky Navbar -->
+  <header class="sticky top-0 z-40 bg-white shadow-sm border-b border-slate-200">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      
+      <!-- Logo -->
+      <a href="#" onclick="resetAllFilters()" class="flex items-center gap-2 shrink-0">
+        <div class="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-500 text-white shadow-md shadow-violet-200">
+          <svg viewBox="0 0 24 24" class="h-6 w-6" fill="none" aria-hidden="true">
+            <path d="M5.5 8.5h13l-1 12h-11l-1-12Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+            <path d="M9 9V6.5a3 3 0 0 1 6 0V9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+            <path d="m9 13 3 3 3-3" stroke="#fcd34d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M19.5 3.5v3m-1.5-1.5h3" stroke="#fcd34d" stroke-width="1.5" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div class="leading-tight hidden sm:block">
+          <div class="font-extrabold text-lg tracking-tight text-slate-900">My Shop <span class="text-violet-600">Velmo</span></div>
+          <div class="text-[10px] font-semibold text-slate-400 uppercase tracking-widest">Style your moment</div>
+        </div>
+      </a>
+
+      <!-- Search Bar -->
+      <div class="flex-1 max-w-2xl relative">
+        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+        <input 
+          type="text" 
+          id="searchInput" 
+          placeholder="Search for kurtis, sneakers, watches, sarees, brands..." 
+          class="w-full pl-10 pr-10 py-2.5 bg-slate-100 hover:bg-slate-200/70 focus:bg-white border border-transparent focus:border-pink-500 rounded-xl text-sm outline-none transition-all"
+        />
+        <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700">
+          <i class="fa-solid fa-circle-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Nav Actions -->
+      <div class="flex items-center gap-2 sm:gap-5 shrink-0">
+        <button onclick="toggleWishlistModal()" class="relative flex flex-col items-center text-slate-600 hover:text-pink-600 transition p-1">
+          <i class="fa-regular fa-heart text-xl"></i>
+          <span class="text-[10px] font-bold hidden sm:block mt-0.5">Wishlist</span>
+          <span id="wishlistBadge" class="absolute -top-1 -right-1 sm:right-1 bg-pink-600 text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center hidden">0</span>
+        </button>
+
+        <button onclick="toggleCartDrawer()" class="relative flex flex-col items-center text-slate-600 hover:text-pink-600 transition p-1">
+          <i class="fa-solid fa-bag-shopping text-xl"></i>
+          <span class="text-[10px] font-bold hidden sm:block mt-0.5">Bag</span>
+          <span id="cartBadge" class="absolute -top-1 -right-1 sm:right-0 bg-pink-600 text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">0</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Category Pills Bar -->
+    <div class="border-t border-slate-100 bg-white">
+      <div id="categoryBar" class="max-w-[1440px] mx-auto px-4 sm:px-6 py-2.5 flex items-center gap-2 overflow-x-auto no-scrollbar text-sm font-semibold">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Banner -->
+  <section id="heroSection" class="max-w-[1440px] mx-auto px-4 sm:px-6 pt-5">
+    <div class="relative rounded-2xl overflow-hidden bg-gradient-to-r from-slate-900 via-purple-950 to-pink-900 text-white p-6 sm:p-10 md:p-12 shadow-lg">
+      <div class="relative z-10 max-w-xl">
+        <span class="inline-block bg-pink-500/30 border border-pink-400/40 text-pink-200 text-xs font-bold px-3 py-1 rounded-full mb-3 uppercase tracking-wider">
+          New Season Arrivals • 2027
+        </span>
+        <h1 class="text-3xl sm:text-5xl font-extrabold leading-tight mb-3">
+          Style That Speaks <br/><span class="text-transparent bg-clip-text bg-gradient-to-r from-pink-400 to-orange-300">Before You Do.</span>
+        </h1>
+        <p class="text-slate-300 text-sm sm:text-base mb-6">
+          Explore curated fashion, ethnic wear, footwear, and accessories at great prices.
+        </p>
+        <div class="flex flex-wrap gap-3">
+          <button onclick="filterByCategory('Ethnic')" class="bg-pink-600 hover:bg-pink-700 text-white font-bold px-6 py-3 rounded-xl shadow-md transition">
+            Shop Ethnic Wear
+          </button>
+          <button onclick="filterByCategory('Footwear')" class="bg-white/10 hover:bg-white/20 backdrop-blur border border-white/20 text-white font-bold px-6 py-3 rounded-xl transition">
+            Explore Sneakers
+          </button>
+        </div>
+      </div>
+      <!-- Decorative blur circles -->
+      <div class="absolute -right-20 -top-20 w-80 h-80 bg-pink-500/20 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="absolute right-20 bottom-0 w-64 h-64 bg-orange-500/20 rounded-full blur-3xl pointer-events-none"></div>
+    </div>
+  </section>
+
+  <!-- Main Content Layout -->
+  <main class="max-w-[1440px] mx-auto px-4 sm:px-6 py-6 flex flex-col lg:flex-row gap-6">
+    
+    <!-- Filter Sidebar (Desktop) -->
+    <aside class="hidden lg:block w-64 shrink-0">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sticky top-32 space-y-6">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <h2 class="font-bold text-slate-900 flex items-center gap-2"><i class="fa-solid fa-sliders text-pink-600"></i> Filters</h2>
+          <button onclick="resetAllFilters()" class="text-xs font-bold text-pink-600 hover:underline">CLEAR ALL</button>
+        </div>
+
+        <!-- Price Range -->
+        <div>
+          <label class="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-2">Max Price: <span id="priceLabel" class="text-slate-900">₹5,000</span></label>
+          <input type="range" id="priceRange" min="200" max="5000" step="100" value="5000" class="w-full accent-pink-600 cursor-pointer" />
+          <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+            <span>₹200</span><span>₹5,000</span>
+          </div>
+        </div>
+
+        <!-- Rating Filter -->
+        <div>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Minimum Rating</h3>
+          <div class="space-y-2 text-sm">
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="radio" name="ratingFilter" value="0" checked class="accent-pink-600" onchange="applyFilters()" />
+              <span>All Ratings</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="radio" name="ratingFilter" value="4.5" class="accent-pink-600" onchange="applyFilters()" />
+              <span>4.5★ & above</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="radio" name="ratingFilter" value="4" class="accent-pink-600" onchange="applyFilters()" />
+              <span>4.0★ & above</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Discount Filter -->
+        <div>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Discount Range</h3>
+          <div class="space-y-2 text-sm">
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="radio" name="discountFilter" value="0" checked class="accent-pink-600" onchange="applyFilters()" />
+              <span>Any Discount</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="radio" name="discountFilter" value="30" class="accent-pink-600" onchange="applyFilters()" />
+              <span>30% or more</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="radio" name="discountFilter" value="50" class="accent-pink-600" onchange="applyFilters()" />
+              <span>50% or more</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="radio" name="discountFilter" value="65" class="accent-pink-600" onchange="applyFilters()" />
+              <span>65% or more</span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Product Grid Area -->
+    <div class="flex-1">
+      <!-- Toolbar -->
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4 bg-white p-3.5 rounded-xl border border-slate-200">
+        <div>
+          <span id="resultsCount" class="font-bold text-slate-900">Showing 120 products</span>
+          <span id="activeQueryTag" class="hidden ml-2 text-xs bg-pink-50 text-pink-700 font-semibold px-2.5 py-1 rounded-full"></span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <label for="sortSelect" class="text-xs font-bold text-slate-500 hidden sm:inline">SORT BY:</label>
+          <select id="sortSelect" onchange="applyFilters()" class="bg-slate-100 border border-slate-200 text-sm font-semibold rounded-lg px-3 py-1.5 outline-none focus:border-pink-500 cursor-pointer">
+            <option value="featured">Recommended</option>
+            <option value="priceLow">Price: Low to High</option>
+            <option value="priceHigh">Price: High to Low</option>
+            <option value="discount">Better Discount</option>
+            <option value="rating">Customer Rating</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Product Grid -->
+      <div id="productGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-4 gap-3 sm:gap-5">
+        <!-- Populated dynamically by JS -->
+      </div>
+
+      <!-- Empty State -->
+      <div id="emptyState" class="hidden text-center py-20 bg-white rounded-2xl border border-slate-200">
+        <i class="fa-solid fa-box-open text-5xl text-slate-300 mb-4"></i>
+        <h3 class="text-xl font-bold text-slate-800 mb-1">No products matched your search</h3>
+        <p class="text-slate-500 text-sm mb-5">Try searching for "kurti", "sneakers", "watch", or clear your filters.</p>
+        <button onclick="resetAllFilters()" class="bg-pink-600 text-white font-bold px-6 py-2.5 rounded-xl hover:bg-pink-700 transition">
+          View All Products
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Quick View Product Modal -->
+  <div id="productModal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl grid grid-cols-1 md:grid-cols-2 relative animate-fade-in">
+      <button onclick="closeProductModal()" class="absolute top-3 right-3 z-10 w-8 h-8 rounded-full bg-white/90 text-slate-700 hover:bg-slate-100 flex items-center justify-center shadow">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <div id="modalContent" class="contents"></div>
+    </div>
+  </div>
+
+  <!-- Slide-out Cart Drawer -->
+  <div id="cartDrawer" class="fixed inset-0 z-50 hidden">
+    <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" onclick="toggleCartDrawer()"></div>
+    <div class="absolute right-0 top-0 bottom-0 w-full max-w-md bg-white shadow-2xl flex flex-col">
+      <div class="p-4 border-b border-slate-200 flex items-center justify-between">
+        <h2 class="font-bold text-lg flex items-center gap-2">
+          <i class="fa-solid fa-bag-shopping text-pink-600"></i> Your Shopping Bag
+        </h2>
+        <button onclick="toggleCartDrawer()" class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      
+      <div id="cartItems" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
+      
+      <div id="cartFooter" class="p-4 border-t border-slate-200 bg-slate-50 space-y-3">
+        <div class="flex justify-between text-sm text-slate-600">
+          <span>Total MRP</span>
+          <span id="cartMrp">₹0</span>
+        </div>
+        <div class="flex justify-between text-sm text-emerald-600 font-semibold">
+          <span>Discount on MRP</span>
+          <span id="cartDiscount">-₹0</span>
+        </div>
+        <div class="flex justify-between text-base font-extrabold text-slate-900 border-t border-slate-200 pt-2">
+          <span>Total Amount</span>
+          <span id="cartTotal">₹0</span>
+        </div>
+        <button onclick="checkout()" class="w-full bg-pink-600 hover:bg-pink-700 text-white font-bold py-3.5 rounded-xl shadow-md transition">
+          PLACE ORDER <i class="fa-solid fa-arrow-right ml-1"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Wishlist Modal -->
+  <div id="wishlistModal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[85vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="p-4 border-b border-slate-200 flex items-center justify-between">
+        <h2 class="font-bold text-lg"><i class="fa-solid fa-heart text-pink-600 mr-2"></i>My Wishlist</h2>
+        <button onclick="toggleWishlistModal()" class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div id="wishlistItems" class="p-4 overflow-y-auto grid grid-cols-2 sm:grid-cols-3 gap-4"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900 text-white text-sm font-semibold px-5 py-3 rounded-xl shadow-xl toast-enter"></div>
+
+  <!-- Footer -->
+  <footer class="bg-slate-900 text-slate-400 mt-12 py-10 px-4 sm:px-6 text-sm">
+    <div class="max-w-[1440px] mx-auto grid grid-cols-2 md:grid-cols-4 gap-8">
+      <div>
+        <div class="mb-2 flex items-center gap-2 font-extrabold text-xl text-white">
+          <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-fuchsia-500">
+            <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" aria-hidden="true">
+              <path d="M5.5 8.5h13l-1 12h-11l-1-12Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+              <path d="M9 9V6.5a3 3 0 0 1 6 0V9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+              <path d="m9 13 3 3 3-3" stroke="#fcd34d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M19.5 3.5v3m-1.5-1.5h3" stroke="#fcd34d" stroke-width="1.5" stroke-linecap="round" />
+            </svg>
+          </span>
+          <span>My Shop <span class="text-fuchsia-400">Velmo</span></span>
+        </div>
+        <p class="text-xs leading-relaxed">Fresh fashion finds, everyday essentials, and your next favorite look.</p>
+      </div>
+      <div>
+        <h4 class="text-white font-bold mb-3">Shop Categories</h4>
+        <ul class="space-y-1.5 text-xs">
+          <li><a href="#" onclick="filterByCategory('Ethnic')" class="hover:text-white">Ethnic & Kurtis</a></li>
+          <li><a href="#" onclick="filterByCategory('Men')" class="hover:text-white">Men's Streetwear</a></li>
+          <li><a href="#" onclick="filterByCategory('Women')" class="hover:text-white">Women's Western</a></li>
+          <li><a href="#" onclick="filterByCategory('Footwear')" class="hover:text-white">Sneakers & Heels</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="text-white font-bold mb-3">Customer Care</h4>
+        <ul class="space-y-1.5 text-xs">
+          <li>7-Day Easy Returns</li>
+          <li>Cash on Delivery Available</li>
+          <li>24/7 Order Tracking</li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="text-white font-bold mb-3">100% Secure</h4>
+        <p class="text-xs">Original products, verified sellers, and encrypted payments across India.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- App Script -->
+  <script>
+    // ==========================================
+    // Curated product catalog
+    // ==========================================
+    const builtinProducts = [
+      { id: 1, title: 'Printed Anarkali Kurti', brand: 'Anouk', category: 'Ethnic', price: 899, mrp: 1499, rating: 4.7, badge: 'Bestseller', image: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=700&q=85' },
+      { id: 2, title: 'Chikankari Cotton Kurti', brand: 'Libas', category: 'Ethnic', price: 749, mrp: 1299, rating: 4.5, badge: 'Popular', image: 'https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?auto=format&fit=crop&w=700&q=85' },
+      { id: 3, title: 'Embroidered Kurta Set', brand: 'Biba', category: 'Ethnic', price: 1299, mrp: 2199, rating: 4.8, badge: 'New', image: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=700&q=85' },
+      { id: 4, title: 'Everyday Straight Kurti', brand: 'Sangria', category: 'Ethnic', price: 599, mrp: 999, rating: 4.3, badge: 'Great value', image: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=700&q=85' },
+      { id: 5, title: 'Classic White Sneakers', brand: 'Campus', category: 'Footwear', price: 1499, mrp: 2499, rating: 4.6, badge: 'Bestseller', image: 'https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=700&q=85' },
+      { id: 6, title: 'Red Streetwear Sneakers', brand: 'Puma', category: 'Footwear', price: 1899, mrp: 3299, rating: 4.8, badge: 'Trending', image: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=700&q=85' },
+      { id: 7, title: 'Everyday Running Shoes', brand: 'Adidas', category: 'Footwear', price: 1699, mrp: 2799, rating: 4.4, badge: 'Popular', image: 'https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&w=700&q=85' },
+      { id: 8, title: 'Canvas High-Top Shoes', brand: 'Roadster', category: 'Footwear', price: 999, mrp: 1599, rating: 4.2, badge: 'Great value', image: 'https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=700&q=85' },
+      { id: 9, title: 'Floral Wrap Midi Dress', brand: 'Tokyo Talkies', category: 'Women', price: 1199, mrp: 1999, rating: 4.5, badge: 'New', image: 'https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?auto=format&fit=crop&w=700&q=85' },
+      { id: 10, title: 'Slim Fit Linen Shirt', brand: 'Roadster', category: 'Men', price: 899, mrp: 1499, rating: 4.3, badge: 'Popular', image: 'https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?auto=format&fit=crop&w=700&q=85' },
+      { id: 11, title: 'Minimal Rose Gold Watch', brand: 'Fastrack', category: 'Watches', price: 1799, mrp: 2999, rating: 4.6, badge: 'Trending', image: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=700&q=85' },
+      { id: 12, title: 'Quilted Sling Bag', brand: 'Lavie', category: 'Bags', price: 1099, mrp: 1899, rating: 4.4, badge: 'Bestseller', image: 'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=700&q=85' },
+      { id: 13, title: 'Deepika-Inspired Tailored Blazer', brand: 'Velmo Style Edit', category: 'Inspired Looks', price: 2499, mrp: 3999, rating: 4.7, badge: 'Inspired edit', image: 'https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=700&q=85', imageAlt: 'Tailored jacket styling', description: 'A tailored blazer look inspired by Deepika Padukone’s event style. Similar-style item, not the original garment or an endorsement.' },
+      { id: 14, title: 'Shraddha-Inspired Festive Kurti Set', brand: 'Velmo Style Edit', category: 'Inspired Looks', price: 1399, mrp: 2299, rating: 4.5, badge: 'Inspired edit', image: 'https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?auto=format&fit=crop&w=700&q=85', imageAlt: 'Embroidered kurti set', description: 'A festive kurti styling edit inspired by Bollywood fashion. Similar-style item, not an exact Shraddha Kapoor outfit or an endorsement.' },
+      { id: 15, title: 'Disha-Inspired Scarlet Evening Dress', brand: 'Velmo Style Edit', category: 'Inspired Looks', price: 2199, mrp: 3499, rating: 4.6, badge: 'Inspired edit', image: 'https://images.unsplash.com/photo-1539008835657-9e8e9680c956?auto=format&fit=crop&w=700&q=85', imageAlt: 'Scarlet evening dress styling', description: 'A scarlet eveningwear edit inspired by Disha Patani’s premiere look. Similar-style item, not the original garment or an endorsement.' },
+      { id: 16, title: 'Kriti-Inspired Embellished Festive Set', brand: 'Velmo Style Edit', category: 'Inspired Looks', price: 1999, mrp: 3199, rating: 4.6, badge: 'Inspired edit', image: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=700&q=85', imageAlt: 'Embellished festive outfit styling', description: 'An embellished festivewear edit inspired by Kriti Sanon’s event style. Similar-style item, not the original garment or an endorsement.' },
+      { id: 17, title: 'Kiara-Inspired Modern Co-ord Set', brand: 'Velmo Style Edit', category: 'Inspired Looks', price: 1899, mrp: 2999, rating: 4.5, badge: 'Inspired edit', image: 'https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?auto=format&fit=crop&w=700&q=85', imageAlt: 'Modern coordinated outfit styling', description: 'A modern co-ord edit inspired by Kiara Advani’s promotional style. Similar-style item, not the original garment or an endorsement.' },
+      { id: 18, title: 'Taapsee-Inspired Statement Set', brand: 'Velmo Style Edit', category: 'Inspired Looks', price: 1599, mrp: 2599, rating: 4.4, badge: 'Inspired edit', image: 'https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?auto=format&fit=crop&w=700&q=85', imageAlt: 'Statement outfit styling', description: 'A minimal statementwear edit inspired by Taapsee Pannu’s style. Similar-style item, not an exact outfit or an endorsement.' },
+      { id: 19, title: 'Sara-Inspired Printed Ethnic Set', brand: 'Velmo Style Edit', category: 'Inspired Looks', price: 1799, mrp: 2899, rating: 4.5, badge: 'Inspired edit', image: 'https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?auto=format&fit=crop&w=700&q=85', imageAlt: 'Printed ethnicwear styling', description: 'A printed ethnicwear edit inspired by Sara Ali Khan’s promotional look. Similar-style item, not the original garment or an endorsement.' }
+    ];
+
+    let products = [...builtinProducts];
+    let csvProducts = [];
+    let nextCsvProductId = 1000;
+    const csvProductIds = new Map();
+    const productGrid = document.getElementById('productGrid');
+    const wishlist = new Set();
+    const cart = new Map();
+    let activeCategory = 'All';
+    const currency = amount => `₹${amount.toLocaleString('en-IN')}`;
+
+    function escapeHTML(value) {
+      return String(value).replace(/[&<>"']/g, character => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      })[character]);
+    }
+
+    function parseCsv(text) {
+      const rows = [];
+      let row = [];
+      let field = '';
+      let inQuotes = false;
+      const source = text.replace(/^\uFEFF/, '');
+
+      for (let index = 0; index < source.length; index += 1) {
+        const character = source[index];
+        if (inQuotes) {
+          if (character === '"' && source[index + 1] === '"') {
+            field += '"';
+            index += 1;
+          } else if (character === '"') {
+            inQuotes = false;
+          } else {
+            field += character;
+          }
+        } else if (character === '"' && field.length === 0) {
+          inQuotes = true;
+        } else if (character === ',') {
+          row.push(field);
+          field = '';
+        } else if (character === '\r' || character === '\n') {
+          row.push(field);
+          if (row.some(value => value.trim())) rows.push(row);
+          row = [];
+          field = '';
+          if (character === '\r' && source[index + 1] === '\n') index += 1;
+        } else {
+          field += character;
+        }
+      }
+
+      if (inQuotes) throw new Error('CSV has an unclosed quoted field.');
+      if (field.length || row.length) {
+        row.push(field);
+        if (row.some(value => value.trim())) rows.push(row);
+      }
+      if (!rows.length) throw new Error('CSV is empty.');
+
+      const headers = rows.shift().map(header => header.trim().toLowerCase());
+      const requiredHeaders = ['title', 'brand', 'category', 'price', 'mrp', 'rating', 'image'];
+      const missingHeaders = requiredHeaders.filter(header => !headers.includes(header));
+      if (missingHeaders.length) throw new Error(`Missing columns: ${missingHeaders.join(', ')}.`);
+
+      const column = name => headers.indexOf(name);
+      const uniqueProducts = new Set();
+      return rows.map((values, rowIndex) => {
+        if (values.length !== headers.length) {
+          throw new Error(`Row ${rowIndex + 2} has ${values.length} fields; expected ${headers.length}.`);
+        }
+        const value = name => (values[column(name)] || '').trim();
+        const title = value('title');
+        const brand = value('brand');
+        const category = value('category');
+        const price = Number(value('price'));
+        const mrp = Number(value('mrp'));
+        const rating = Number(value('rating'));
+        if (!title || !brand || !category || !Number.isFinite(price) || price <= 0 ||
+            !Number.isFinite(mrp) || mrp < price || !Number.isFinite(rating) || rating < 0 || rating > 5) {
+          throw new Error(`Row ${rowIndex + 2} has a missing or invalid product field.`);
+        }
+
+        const key = `${brand.toLowerCase()}\u0000${title.toLowerCase()}`;
+        if (uniqueProducts.has(key)) throw new Error(`Row ${rowIndex + 2} duplicates "${title}" by ${brand}.`);
+        uniqueProducts.add(key);
+        if (!csvProductIds.has(key)) csvProductIds.set(key, nextCsvProductId++);
+        return {
+          id: csvProductIds.get(key),
+          title,
+          brand,
+          category,
+          price,
+          mrp,
+          rating,
+          badge: value('badge') || 'From CSV',
+          image: value('image'),
+          sizes: value('sizes'),
+          description: value('description')
+        };
+      });
+    }
+
+    const fallbackImages = {
+      Ethnic: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=700&q=85',
+      Footwear: 'https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=700&q=85',
+      Women: 'https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?auto=format&fit=crop&w=700&q=85',
+      Men: 'https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?auto=format&fit=crop&w=700&q=85',
+      Watches: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=700&q=85',
+      Bags: 'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=700&q=85',
+      default: 'https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=700&q=85'
+    };
+
+    function getProductImages(product) {
+      const fallback = fallbackImages[product.category] || fallbackImages.default;
+      const image = /^https?:\/\//i.test(product.image) && !product.image.includes('google.com/aclk')
+        ? product.image
+        : fallback;
+      return { image: escapeHTML(image), fallback: escapeHTML(fallback) };
+    }
+
+    function renderCategories() {
+      const categories = ['All', ...new Set(products.map(product => product.category))];
+      document.getElementById('categoryBar').innerHTML = categories.map(category => `
+        <button data-category="${escapeHTML(category)}" class="shrink-0 rounded-full px-4 py-1.5 transition ${activeCategory === category ? 'bg-pink-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-pink-50 hover:text-pink-600'}">${escapeHTML(category)}</button>
+      `).join('');
+    }
+
+    function getVisibleProducts() {
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+      const maxPrice = Number(document.getElementById('priceRange').value);
+      const minRating = Number(document.querySelector('input[name="ratingFilter"]:checked').value);
+      const minDiscount = Number(document.querySelector('input[name="discountFilter"]:checked').value);
+      const visible = products.filter(product => {
+        const discount = Math.round((1 - product.price / product.mrp) * 100);
+        const matchesQuery = `${product.title} ${product.brand} ${product.category}`.toLowerCase().includes(query);
+        return matchesQuery && (activeCategory === 'All' || product.category === activeCategory) &&
+          product.price <= maxPrice && product.rating >= minRating && discount >= minDiscount;
+      });
+      const sort = document.getElementById('sortSelect').value;
+      if (sort === 'priceLow') visible.sort((a, b) => a.price - b.price);
+      if (sort === 'priceHigh') visible.sort((a, b) => b.price - a.price);
+      if (sort === 'discount') visible.sort((a, b) => (b.mrp - b.price) / b.mrp - (a.mrp - a.price) / a.mrp);
+      if (sort === 'rating') visible.sort((a, b) => b.rating - a.rating);
+      return visible;
+    }
+
+    function renderProducts() {
+      const visible = getVisibleProducts();
+      document.getElementById('resultsCount').textContent = `Showing ${visible.length} product${visible.length === 1 ? '' : 's'}`;
+      const query = document.getElementById('searchInput').value.trim();
+      const queryTag = document.getElementById('activeQueryTag');
+      queryTag.textContent = query ? `Search: ${query}` : '';
+      queryTag.classList.toggle('hidden', !query);
+      document.getElementById('emptyState').classList.toggle('hidden', visible.length > 0);
+      productGrid.classList.toggle('hidden', visible.length === 0);
+      productGrid.innerHTML = visible.map(product => {
+        const discount = Math.round((1 - product.price / product.mrp) * 100);
+        const images = getProductImages(product);
+        return `
+          <article class="product-card group overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg">
+            <button onclick="showProduct(${product.id})" class="relative block aspect-[4/5] w-full overflow-hidden bg-slate-100 text-left">
+              <img src="${images.image}" onerror="this.onerror=null;this.src='${images.fallback}'" alt="${escapeHTML(product.imageAlt || product.title)}" loading="lazy" class="product-img h-full w-full object-cover transition duration-500" />
+              <span class="absolute left-2 top-2 rounded-full bg-white/95 px-2 py-1 text-[10px] font-bold text-pink-700">${escapeHTML(product.badge)}</span>
+              <span class="absolute bottom-2 left-2 rounded bg-emerald-600 px-2 py-1 text-[10px] font-bold text-white">${discount}% OFF</span>
+            </button>
+            <div class="p-3">
+              <p class="text-[10px] font-bold uppercase tracking-wide text-slate-400">${escapeHTML(product.brand)}</p>
+              <button onclick="showProduct(${product.id})" class="line-clamp-1 mt-1 w-full text-left text-sm font-semibold text-slate-800 hover:text-pink-600">${escapeHTML(product.title)}</button>
+              <div class="mt-2 flex items-center justify-between">
+                <div class="flex items-baseline gap-1.5"><span class="font-extrabold text-slate-900">${currency(product.price)}</span><span class="text-[10px] text-slate-400 line-through">${currency(product.mrp)}</span></div>
+                <span class="rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700">${product.rating} ★</span>
+              </div>
+              <div class="mt-3 flex gap-2">
+                <button onclick="addToCart(${product.id})" class="flex-1 rounded-lg bg-pink-600 py-2 text-xs font-bold text-white transition hover:bg-pink-700">Add to bag</button>
+                <button onclick="toggleWishlist(${product.id})" aria-label="Add ${escapeHTML(product.title)} to wishlist" class="rounded-lg border border-slate-200 px-3 text-pink-600 hover:bg-pink-50"><i class="${wishlist.has(product.id) ? 'fa-solid' : 'fa-regular'} fa-heart"></i></button>
+              </div>
+            </div>
+          </article>`;
+      }).join('');
+      renderCategories();
+    }
+
+    let lastCsvText = null;
+    let lastInvalidCsvText = null;
+    let csvLoadErrorReported = false;
+
+    async function syncProductsFromCsv() {
+      try {
+        const response = await fetch('Book1.csv', { cache: 'no-store' });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const csvText = await response.text();
+        if (csvText === lastCsvText || csvText === lastInvalidCsvText) return;
+
+        try {
+          const updatedCsvProducts = parseCsv(csvText);
+          csvProducts = updatedCsvProducts;
+          products = [...builtinProducts, ...csvProducts];
+          lastCsvText = csvText;
+          lastInvalidCsvText = null;
+
+          const availableIds = new Set(products.map(product => product.id));
+          wishlist.forEach(id => {
+            if (!availableIds.has(id)) wishlist.delete(id);
+          });
+          cart.forEach((quantity, id) => {
+            if (!availableIds.has(id)) cart.delete(id);
+          });
+          if (activeCategory !== 'All' && !products.some(product => product.category === activeCategory)) {
+            activeCategory = 'All';
+          }
+          document.getElementById('wishlistBadge').textContent = wishlist.size;
+          document.getElementById('wishlistBadge').classList.toggle('hidden', wishlist.size === 0);
+          document.getElementById('cartBadge').textContent = [...cart.values()].reduce((sum, quantity) => sum + quantity, 0);
+          renderProducts();
+          renderWishlist();
+          renderCart();
+          showToast(`Loaded ${csvProducts.length} product${csvProducts.length === 1 ? '' : 's'} from Book1.csv`);
+        } catch (error) {
+          lastInvalidCsvText = csvText;
+          console.error('Unable to parse Book1.csv; keeping the last valid product list.', error);
+          showToast(`Book1.csv was not applied: ${error.message}`);
+        }
+      } catch (error) {
+        if (!csvLoadErrorReported) {
+          csvLoadErrorReported = true;
+          console.error('Unable to load Book1.csv. Serve the folder over HTTP to enable CSV sync.', error);
+          showToast('Could not read Book1.csv. Open the site through localhost or VS Code Live Server.');
+        }
+      }
+    }
+
+    function applyFilters() {
+      document.getElementById('priceLabel').textContent = currency(Number(document.getElementById('priceRange').value));
+      renderProducts();
+    }
+
+    function filterByCategory(category) {
+      activeCategory = category;
+      applyFilters();
+      document.getElementById('productGrid').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function resetAllFilters() {
+      activeCategory = 'All';
+      document.getElementById('searchInput').value = '';
+      document.getElementById('clearSearchBtn').classList.add('hidden');
+      document.getElementById('priceRange').value = '5000';
+      document.querySelector('input[name="ratingFilter"][value="0"]').checked = true;
+      document.querySelector('input[name="discountFilter"][value="0"]').checked = true;
+      document.getElementById('sortSelect').value = 'featured';
+      applyFilters();
+    }
+
+    function clearSearch() {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('clearSearchBtn').classList.add('hidden');
+      applyFilters();
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.remove('hidden');
+      window.setTimeout(() => toast.classList.add('hidden'), 2400);
+    }
+
+    function showProduct(id) {
+      const product = products.find(item => item.id === id);
+      if (!product) return;
+      const images = getProductImages(product);
+      const description = product.description || 'A customer favorite, selected for everyday style and comfort.';
+      const sizes = product.sizes ? `<p class="mt-3 text-sm text-slate-600"><strong>Sizes:</strong> ${escapeHTML(product.sizes)}</p>` : '';
+      document.getElementById('modalContent').innerHTML = `
+        <img src="${images.image}" onerror="this.onerror=null;this.src='${images.fallback}'" alt="${escapeHTML(product.imageAlt || product.title)}" class="h-64 w-full object-cover md:h-full" />
+        <div class="flex flex-col justify-center p-6">
+          <p class="text-xs font-bold uppercase tracking-wider text-pink-600">${escapeHTML(product.brand)} · ${escapeHTML(product.category)}</p>
+          <h2 class="mt-2 text-2xl font-extrabold text-slate-900">${escapeHTML(product.title)}</h2>
+          <p class="mt-3 text-sm text-slate-500">${escapeHTML(description)}</p>
+          ${sizes}
+          <p class="mt-4 text-sm font-bold text-emerald-700">${product.rating} ★ customer rating</p>
+          <p class="mt-2 text-xl font-extrabold">${currency(product.price)} <span class="ml-2 text-sm font-normal text-slate-400 line-through">${currency(product.mrp)}</span></p>
+          <button onclick="addToCart(${product.id})" class="mt-6 rounded-xl bg-pink-600 py-3 font-bold text-white hover:bg-pink-700">Add to bag</button>
+        </div>`;
+      document.getElementById('productModal').classList.remove('hidden');
+    }
+
+    function closeProductModal() {
+      document.getElementById('productModal').classList.add('hidden');
+    }
+
+    function toggleWishlist(id) {
+      if (wishlist.has(id)) wishlist.delete(id);
+      else wishlist.add(id);
+      document.getElementById('wishlistBadge').textContent = wishlist.size;
+      document.getElementById('wishlistBadge').classList.toggle('hidden', wishlist.size === 0);
+      renderProducts();
+      if (!document.getElementById('wishlistModal').classList.contains('hidden')) renderWishlist();
+    }
+
+    function renderWishlist() {
+      const items = products.filter(product => wishlist.has(product.id));
+      document.getElementById('wishlistItems').innerHTML = items.length ? items.map(product => `
+        <button onclick="showProduct(${product.id})" class="overflow-hidden rounded-xl border border-slate-200 text-left">
+          <img src="${getProductImages(product).image}" alt="${escapeHTML(product.imageAlt || product.title)}" class="aspect-square w-full object-cover" />
+          <span class="block p-2 text-xs font-semibold">${escapeHTML(product.title)}</span>
+          <span class="block px-2 pb-2 text-xs font-bold">${currency(product.price)}</span>
+        </button>`).join('') : '<p class="col-span-full py-8 text-center text-sm text-slate-500">Your wishlist is empty.</p>';
+    }
+
+    function toggleWishlistModal() {
+      const modal = document.getElementById('wishlistModal');
+      modal.classList.toggle('hidden');
+      if (!modal.classList.contains('hidden')) renderWishlist();
+    }
+
+    function addToCart(id) {
+      cart.set(id, (cart.get(id) || 0) + 1);
+      document.getElementById('cartBadge').textContent = [...cart.values()].reduce((sum, quantity) => sum + quantity, 0);
+      renderCart();
+      showToast('Added to your bag');
+    }
+
+    function renderCart() {
+      const items = [...cart.entries()].map(([id, quantity]) => ({ product: products.find(item => item.id === id), quantity }));
+      const total = items.reduce((sum, entry) => sum + entry.product.price * entry.quantity, 0);
+      const mrp = items.reduce((sum, entry) => sum + entry.product.mrp * entry.quantity, 0);
+      document.getElementById('cartItems').innerHTML = items.length ? items.map(({ product, quantity }) => `
+        <div class="flex gap-3 rounded-xl border border-slate-200 p-3">
+          <img src="${getProductImages(product).image}" alt="${escapeHTML(product.imageAlt || product.title)}" class="h-20 w-16 rounded-lg object-cover" />
+          <div class="flex-1"><p class="text-sm font-bold">${escapeHTML(product.title)}</p><p class="mt-1 text-xs text-slate-500">Qty: ${quantity}</p><p class="mt-2 text-sm font-extrabold">${currency(product.price * quantity)}</p></div>
+          <button onclick="removeFromCart(${product.id})" aria-label="Remove ${escapeHTML(product.title)}" class="self-start text-slate-400 hover:text-red-600"><i class="fa-solid fa-trash"></i></button>
+        </div>`).join('') : '<p class="py-10 text-center text-sm text-slate-500">Your bag is empty.</p>';
+      document.getElementById('cartMrp').textContent = currency(mrp);
+      document.getElementById('cartDiscount').textContent = `-${currency(mrp - total)}`;
+      document.getElementById('cartTotal').textContent = currency(total);
+    }
+
+    function removeFromCart(id) {
+      cart.delete(id);
+      document.getElementById('cartBadge').textContent = [...cart.values()].reduce((sum, quantity) => sum + quantity, 0);
+      renderCart();
+    }
+
+    function toggleCartDrawer() {
+      const drawer = document.getElementById('cartDrawer');
+      drawer.classList.toggle('hidden');
+      if (!drawer.classList.contains('hidden')) renderCart();
+    }
+
+    function checkout() {
+      showToast('Checkout is not set up yet.');
+    }
+
+    document.getElementById('searchInput').addEventListener('input', event => {
+      document.getElementById('clearSearchBtn').classList.toggle('hidden', !event.target.value);
+      applyFilters();
+    });
+    document.getElementById('priceRange').addEventListener('input', applyFilters);
+    document.getElementById('categoryBar').addEventListener('click', event => {
+      const button = event.target.closest('[data-category]');
+      if (button) filterByCategory(button.dataset.category);
+    });
+
+    applyFilters();
+    renderCart();
+    syncProductsFromCsv();
+    window.setInterval(syncProductsFromCsv, 3000);
+    window.addEventListener('focus', syncProductsFromCsv);
+  </script>
+</body>
+</html>
